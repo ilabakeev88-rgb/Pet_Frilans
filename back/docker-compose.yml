@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+
+  back:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: back
+    ports:
+        - "8000:8000"
+    environment:
+        DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:5432/freelance?schema=public
+    volumes:
+        - .:/app
+        - /app/node_modules
+    command: sh -c "npx prisma generate --schema=prisma/schema.prisma && npm run start:dev"
+
+volumes:
+  pgdata:
