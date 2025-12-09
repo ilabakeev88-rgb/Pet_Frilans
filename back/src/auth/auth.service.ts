@@ -17,7 +17,6 @@ export class AuthService {
         }
         const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-        // @ts-ignore
         const user = await this.prisma.user.create({
             data: {
                 email: dto.email,
